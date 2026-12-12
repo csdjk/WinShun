@@ -52,14 +52,37 @@
     </message>
 </context>
 <context>
+    <name>ObjLoader</name>
+    <message>
+        <source>无法读取文件：%1</source>
+        <translation>Cannot read the file: %1</translation>
+    </message>
+    <message>
+        <source>文件是空的</source>
+        <translation>The file is empty</translation>
+    </message>
+    <message>
+        <source>不是有效的 OBJ 文件</source>
+        <translation>Not a valid OBJ file</translation>
+    </message>
+    <message>
+        <source>文件里没有可显示的模型</source>
+        <translation>The file has no model to show</translation>
+    </message>
+    <message>
+        <source>模型太大，内存放不下</source>
+        <translation>The model is too big for the memory available</translation>
+    </message>
+</context>
+<context>
     <name>ModelToolbar</name>
     <message>
         <source>打开</source>
         <translation>Open</translation>
     </message>
     <message>
-        <source>打开 FBX 模型（Ctrl+O）</source>
-        <translation>Open an FBX model (Ctrl+O)</translation>
+        <source>打开模型文件（Ctrl+O）</source>
+        <translation>Open a model file (Ctrl+O)</translation>
     </message>
     <message>
         <source>重置视图</source>
@@ -102,8 +125,8 @@
         <translation>Show the textures</translation>
     </message>
     <message>
-        <source>双击 .fbx 在这里打开</source>
-        <translation>Open .fbx files here</translation>
+        <source>双击模型文件在这里打开</source>
+        <translation>Open model files here</translation>
     </message>
 </context>
 <context>
@@ -117,8 +140,8 @@
         <translation>Reading the model…</translation>
     </message>
     <message>
-        <source>打开或拖入 FBX 模型</source>
-        <translation>Open or drop an FBX model</translation>
+        <source>打开或拖入模型文件</source>
+        <translation>Open or drop a model file</translation>
     </message>
     <message>
         <source>左键旋转 · 右键平移 · 滚轮缩放</source>
@@ -144,23 +167,23 @@
 <context>
     <name>ModelsMain</name>
     <message>
-        <source>打开 FBX 模型</source>
-        <translation>Open an FBX model</translation>
+        <source>打开模型文件</source>
+        <translation>Open a model file</translation>
     </message>
     <message>
-        <source>FBX 模型</source>
-        <translation>FBX models</translation>
+        <source>模型文件（FBX、OBJ）</source>
+        <translation>Model files (FBX, OBJ)</translation>
     </message>
     <message>
         <source>所有文件</source>
         <translation>All files</translation>
     </message>
     <message>
-        <source>已取消：双击 .fbx 不再用这里打开</source>
-        <translation>Turned off: double-clicking a .fbx no longer opens it here</translation>
+        <source>已取消：双击模型文件不再用这里打开</source>
+        <translation>Turned off: double-clicking a model file no longer opens it here</translation>
     </message>
     <message>
-        <source>好了。双击 .fbx 时如果出现的是别的程序：右键 →「打开方式」→ 选「Win顺 模型预览」→ 始终</source>
+        <source>好了。双击模型文件时如果出现的是别的程序：右键 →「打开方式」→ 选「Win顺 模型预览」→ 始终</source>
         <translation>Done. If a double-click still opens another app: right-click → Open with → Win顺 模型预览 → Always</translation>
     </message>
     <message>
@@ -168,12 +191,12 @@
         <translation>Windows did not take the registration</translation>
     </message>
     <message>
-        <source>打开 FBX 模型…</source>
-        <translation>Open an FBX model…</translation>
+        <source>打开模型文件…</source>
+        <translation>Open a model file…</translation>
     </message>
     <message>
-        <source>选择一个 .fbx 文件，旋转、移动、缩放着看</source>
-        <translation>Pick a .fbx file to turn, move and zoom</translation>
+        <source>选择一个 .fbx 或 .obj 文件，旋转、移动、缩放着看</source>
+        <translation>Pick a .fbx or .obj file to turn, move and zoom</translation>
     </message>
 </context>
 <context>
