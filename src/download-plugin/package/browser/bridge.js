@@ -2,11 +2,8 @@ const encoder = new TextEncoder();
 const encode = bytes => btoa(String.fromCharCode(...bytes));
 const decode = text => Uint8Array.from(atob(text), c => c.charCodeAt(0));
 
-export const generateCode = () => encode(crypto.getRandomValues(new Uint8Array(32)));
-
-export async function send(code, op, url, size) {
-  if (!code) throw new Error("unpaired");
-  const key = await crypto.subtle.importKey("raw", decode(code), "AES-GCM", false, ["encrypt", "decrypt"]);
+export async function send(key, op, url, size) {
+  if (!key) throw new Error("offline");
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const bytes = encoder.encode(JSON.stringify({op, url, size, at: Date.now()}));
   const encrypted = await crypto.subtle.encrypt(

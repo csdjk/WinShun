@@ -5,14 +5,30 @@ import {pathToFileURL} from "node:url";
 import {join} from "node:path";
 import {readFileSync} from "node:fs";
 
-const [dir, host, code] = process.argv.slice(2);
+import {execFileSync} from "node:child_process";
+
+const [dir, host, origin] = process.argv.slice(2);
+function sendNativeMessage(name, message) {
+  assert.equal(name, "com.winshun.download");
+  const request = Buffer.from(JSON.stringify(message));
+  const size = Buffer.alloc(4);
+  size.writeUInt32LE(request.length);
+  const reply = execFileSync(join(dir, "..", "WinShunBrowser.exe"), [origin],
+    {input: Buffer.concat([size, request]), windowsHide: true});
+  assert.equal(reply.readUInt32LE(), reply.length - 4);
+  return JSON.parse(reply.subarray(4));
+}
 const load = name => import(pathToFileURL(join(dir, name)));
-const {send, generateCode} = await load("bridge.js");
+const {send} = await load("bridge.js");
+const {connection, resetConnection} = await load("connection.js");
 const {take, recover} = await load("handoff.js");
 const {merge, detect, responseVideo} = await load("media.js");
 
-assert.equal((await send(code, "ping")).ok, true);
-await assert.rejects(send(generateCode(), "ping"));
+globalThis.chrome = {runtime: {sendNativeMessage}, storage: {local: {get: async () => ({})}}};
+const sessionKey = await connection();
+assert.ok(sessionKey);
+const wrongKey = await crypto.subtle.generateKey({name: "AES-GCM", length: 256}, false, ["encrypt", "decrypt"]);
+await assert.rejects(send(wrongKey, "ping"));
 const original = fetch;
 let captured, ack;
 globalThis.fetch = async (url, options) => {
@@ -21,12 +37,12 @@ globalThis.fetch = async (url, options) => {
   ack = res.clone();
   return res;
 };
-assert.equal((await send(code, "ping")).ok, true);
+assert.equal((await send(sessionKey, "ping")).ok, true);
 const endpoint = "http://127.0.0.1:41687/v1";
 assert.equal((await original(endpoint, captured)).status, 403); // replayed nonce
 assert.equal((await original(endpoint, {method: "POST", body: "{}"})).status, 403);
 globalThis.fetch = async () => ack;
-await assert.rejects(send(code, "ping")); // ACK from another request
+await assert.rejects(send(sessionKey, "ping")); // ACK from another request
 globalThis.fetch = original;
 
 const video = {tabId: 2, method: "GET", statusCode: 206, url: host + "movie?token=a",
@@ -48,7 +64,7 @@ assert.equal(detect({url: "blob:https://example.org/id", video: true}), undefine
 for (let i = 0; i < 100; ++i) merge(list, detect({url: host + i + ".mp4"}));
 assert.equal(list.length, 40);
 
-const db = {code, auto: true};
+const db = {auto: true};
 let state, events;
 const action = name => async id => {
   assert.equal(id, state.id);
@@ -57,6 +73,7 @@ const action = name => async id => {
   if (name === "cancel") Object.assign(state, {state: "interrupted", error: "USER_CANCELED"});
 };
 globalThis.chrome = {
+  runtime: {sendNativeMessage},
   storage: {local: {
     get: async key => typeof key === "string" ? {[key]: db[key]} : {...db},
     set: async patch => Object.assign(db, patch), remove: async name => delete db[name]
@@ -89,9 +106,10 @@ await run("plain", [], {}, true);
 db.auto = false;
 await run("plain", []);
 db.auto = true;
-db.code = generateCode();
+resetConnection();
+chrome.runtime.sendNativeMessage = async () => { throw Error("offline"); };
 await run("plain", []);
-db.code = code;
+chrome.runtime.sendNativeMessage = sendNativeMessage;
 await run("login", fallback);
 await run("missing", fallback);
 await run("plain", fallback, {totalBytes: 123});
@@ -104,7 +122,7 @@ db["resume:4"] = {start: "test"};
 events = [];
 await recover("resume:4");
 assert.deepEqual(events, ["resume"]);
-assert.equal((await send(code, "video", host + "login")).ok, false);
+assert.equal((await send(sessionKey, "video", host + "login")).ok, false);
 
 const manifest = JSON.parse(readFileSync(join(dir, "manifest.json")));
 const listeners = {};
@@ -116,7 +134,7 @@ Object.assign(chrome, {
   tabs: {onRemoved: event("removed"), onReplaced: event("replaced")},
   action: {setBadgeText: async ({tabId, text}) => { badges[tabId] = text; }},
   runtime: {
-    onMessage: event("message"), onStartup: event("startup"), onInstalled: event("install"),
+    sendNativeMessage, onMessage: event("message"), onStartup: event("startup"), onInstalled: event("install"),
     getURL: path => "chrome-extension://test/" + path
   }
 });

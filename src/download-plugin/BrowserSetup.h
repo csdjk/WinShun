@@ -13,13 +13,14 @@ public:
 
     QString start(const QString& dir, bool zh);
     void stop();
-    QString code() const { return session; }
+    const QByteArray& sessionKey() const { return session; }
     bool ready() const { return !registrations.isEmpty(); }
     QString defaultStore() const;
     QJsonObject guide(bool zh, const QString& status) const;
 
 private:
-    QString session, manifest;
+    QByteArray session;
+    QString manifest;
     QStringList registrations;
     void* mapping = nullptr;
 };

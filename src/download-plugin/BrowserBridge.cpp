@@ -82,24 +82,22 @@ BrowserBridge::BrowserBridge(Submit callback) : submit(std::move(callback))
     connect(&server, &QTcpServer::newConnection, this, &BrowserBridge::accept);
 }
 
-QString BrowserBridge::configure(const QString& code, bool zh)
+QString BrowserBridge::configure(const QByteArray& sessionKey, bool zh)
 {
-    const auto encoded = code.trimmed().toLatin1();
-    const auto decoded = QByteArray::fromBase64(encoded, QByteArray::AbortOnBase64DecodingErrors);
-    if (active() && key == decoded)
+    if (active() && key == sessionKey)
         return {};
     server.close();
     for (auto* socket : server.findChildren<QTcpSocket*>())
         socket->abort();
     key.clear();
     recent.clear();
-    if (encoded.isEmpty())
+    if (sessionKey.isEmpty())
         return {};
-    if (decoded.size() != 32 || decoded.toBase64() != encoded)
-        return zh ? u"浏览器配对码不完整，请重新复制"_s : u"Invalid browser pairing code"_s;
+    if (sessionKey.size() != 32)
+        return zh ? u"浏览器连接初始化失败"_s : u"Browser setup failed"_s;
     if (!server.listen(QHostAddress::LocalHost, port))
         return zh ? u"浏览器连接失败，请检查本机端口 41687"_s : u"Cannot listen on local port 41687"_s;
-    key = decoded;
+    key = sessionKey;
     return {};
 }
 

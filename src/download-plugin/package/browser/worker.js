@@ -74,10 +74,13 @@ async function start() {
   await checkConnection();
 }
 chrome.runtime.onStartup.addListener(start);
-chrome.runtime.onInstalled.addListener(start);
+chrome.runtime.onInstalled.addListener(async () => {
+  await chrome.storage.local.remove("code");
+  await start();
+});
 
 chrome.storage.onChanged.addListener(async (changes, area) => {
-  if (area === "local" && (changes.code || changes.disconnected)) resetConnection();
+  if (area === "local" && changes.disconnected) resetConnection();
   if (area !== "local" || changes.sniff?.newValue !== false) return;
   const data = await chrome.storage.session.get(null);
   for (const name of Object.keys(data)) {
@@ -92,10 +95,10 @@ async function handle({op, tab, url}) {
     return {ok: true};
   }
   if (op !== "video" || !httpUrl(url)) return {ok: false};
-  const code = await connection();
-  if (!code) return {ok: false, error: "unpaired"};
+  const sessionKey = await connection();
+  if (!sessionKey) return {ok: false, error: "offline"};
   // The worker owns the request, even if the user closes the popup.
-  return await send(code, "video", url);
+  return await send(sessionKey, "video", url);
 }
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
   if (sender.url !== chrome.runtime.getURL("popup.html")) return;

@@ -7,12 +7,12 @@
 namespace downloads {
 
 // The browser can offer a URL but cannot name a local file, read the queue
-// or invoke host commands. An empty pairing code means no listening socket.
+// or invoke host commands. Only listen while the native session is active.
 class BrowserBridge final : public QObject {
 public:
     using Submit = std::function<QString(const QString&, qint64, bool)>;
     explicit BrowserBridge(Submit submit);
-    QString configure(const QString& code, bool zh);
+    QString configure(const QByteArray& sessionKey, bool zh);
     std::function<void()> onPing;
     bool active() const { return server.isListening(); }
 

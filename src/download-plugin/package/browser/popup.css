@@ -16,7 +16,7 @@ body {
   background: var(--bg); color: var(--ink);
   font: 13px/1.55 "Segoe UI", "Microsoft YaHei UI", sans-serif;
 }
-header, .row, .toggles, .title, label, article, form { display: flex; align-items: center; gap: 9px }
+header, .row, .toggles, .title, label, article { display: flex; align-items: center; gap: 9px }
 h1, h2, p { margin: 0 }
 h1 { font-weight: 650; font-size: 17px }
 h2 { font-size: 14px }
@@ -26,7 +26,7 @@ button {
   padding: 5px 11px; border: 1px solid var(--line); border-radius: 8px;
   background: var(--bg)
 }
-button:hover, summary:hover { filter: brightness(.93); text-decoration: underline }
+button:hover { filter: brightness(.93); text-decoration: underline }
 button:disabled { opacity: .55; cursor: default }
 .main { background: #165fc7; color: white; border-color: transparent }
 .link, #status { padding: 4px; border-color: transparent; color: var(--accent); background: transparent }
@@ -36,10 +36,7 @@ button:disabled { opacity: .55; cursor: default }
 #status[data-state="offline"], #note.error { color: var(--error) }
 section, .toggles { background: var(--panel); border-radius: 12px; padding: 12px; margin-top: 14px }
 p { margin: 5px 0 12px; color: var(--muted) }
-details { margin-top: 10px }
-summary, label, input[type=checkbox] { cursor: pointer }
-form { margin: 9px 0 4px }
-input[type=password] { min-width: 0; flex: 1; border: 1px solid var(--line); border-radius: 7px; padding: 6px }
+label, input[type=checkbox] { cursor: pointer }
 .toggles { justify-content: space-around }
 input[type=checkbox] {
   appearance: none; margin: 0; padding: 3px; width: 31px; height: 18px;

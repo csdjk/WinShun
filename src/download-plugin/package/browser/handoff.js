@@ -70,8 +70,8 @@ export async function take(item, excluded) {
       return prefs.auto && !prefs.disconnected;
     };
     if (!await enabled()) return;
-    const code = await connection();
-    if (!code || !await enabled()) return;
+    const sessionKey = await connection();
+    if (!sessionKey || !await enabled()) return;
     const live = await lookup(id);
     if (!safe(live) || live.paused || live.startTime !== start || excluded(live.url, url)) return;
     await chrome.storage.local.set({[name]: {start}});
@@ -83,13 +83,13 @@ export async function take(item, excluded) {
     const current = await lookup(id);
     if (!safe(current) || !current.paused || current.startTime !== start ||
         httpUrl(current.finalUrl || current.url) !== url || !await enabled()) return;
-    const result = await send(code, "take", url, current.totalBytes);
+    const result = await send(sessionKey, "take", url, current.totalBytes);
     if (result.ok) {
       accepted = true;
       await chrome.storage.local.set({[name]: {start, accepted}});
     }
   } catch {
-    // Offline, invalid pairing, browser finished first or the user cancelled.
+    // Offline, browser finished first or the user cancelled.
   } finally {
     try {
       if (recorded && (!paused || await settle(name, id, {start, accepted}) !== false))

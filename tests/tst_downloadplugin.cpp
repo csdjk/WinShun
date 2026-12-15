@@ -842,17 +842,19 @@ private slots:
             QSKIP("Install Node 22+ to test the browser extension");
         const auto script = QFINDTESTDATA("download-browser.mjs");
         QVERIFY(!script.isEmpty());
-        const auto code = (QUuid::createUuid().toRfc4122() + QUuid::createUuid().toRfc4122()).toBase64();
-        auto configure = [&](const QString& key) {
-            Object settings {{u"folder"_s, work}, {u"browserKey"_s, key}};
+        auto configure = [&](bool enabled) {
+            Object settings {{u"folder"_s, work}, {u"browserIntegration"_s, enabled}};
             send({{u"method"_s, u"settingsChanged"_s}, {u"params"_s, Object {{u"settings"_s, settings}}}});
             QCOMPARE(query({}, u"command"_s).size(), 1); // settings processed
         };
-        configure(u"incomplete"_s);
+        configure(false);
         QVERIFY(available.listen(QHostAddress::LocalHost, 41687));
         available.close();
-        configure(QString::fromLatin1(code));
-        auto args = u"\"%1\" \"%2\" \"%3/browser\" %4 %5"_s.arg(node, script, package, link, QString::fromLatin1(code));
+        configure(true);
+        using namespace downloads::native;
+        const auto origin = u"chrome-extension://"_s +
+            QString::fromLatin1(development ? developmentId : (*chromeId ? chromeId : edgeId)) + u"/"_s;
+        auto args = u"\"%1\" \"%2\" \"%3/browser\" %4 %5"_s.arg(node, script, package, link, origin);
         SECURITY_ATTRIBUTES sa {sizeof sa, nullptr, TRUE};
         HANDLE reader = nullptr, writer = nullptr;
         QVERIFY(CreatePipe(&reader, &writer, &sa, 65536));
@@ -880,7 +882,7 @@ private slots:
         QTRY_COMPARE(read(path(u"_CON.txt"_s)), QByteArray("plain"));
         QTRY_COMPARE(read(path(u"movie.mp4"_s)), payload);
         QCOMPARE(query().size(), 3);
-        configure({});
+        configure(false);
         QVERIFY(available.listen(QHostAddress::LocalHost, 41687));
     }
 

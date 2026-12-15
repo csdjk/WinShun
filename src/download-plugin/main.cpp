@@ -496,31 +496,20 @@ private:
             return zh ? u"请在插件设置中开启「连接浏览器」"_s : u"Enable Connect browsers in plugin settings."_s;
         if (browserTimeout.isActive())
             return zh ? u"浏览器已连接"_s : u"Browser connected"_s;
-        if (!setup.ready())
-            return zh ? u"旧版配对中，清空旧版配对码可自动连接"_s : u"Clear the legacy code for automatic connection."_s;
         return zh ? u"等待浏览器扩展连接"_s : u"Waiting for browser extension"_s;
     }
 
     void configureBrowser()
     {
-        // The host sends manifest defaults. Older hosts and isolated tests
-        // without that setting retain the original manual-only behavior.
-        const auto option = settings.value(u"browserIntegration"_s);
-        auto code = settings.value(u"browserKey"_s).toString().trimmed();
-        if (!option.isUndefined() && !option.toBool())
-            code.clear();
-        const bool automatic = option.toBool() && code.isEmpty();
+        const auto previous = setup.sessionKey();
         browserError.clear();
-        if (automatic && !queue.isEmpty()) {
+        if (settings.value(u"browserIntegration"_s).toBool() && !queue.isEmpty())
             browserError = setup.start(QFileInfo(queue).absolutePath(), zh);
-            code = setup.code();
-        } else {
+        else
             setup.stop();
-        }
-        if (previousCode != code)
+        if (previous != setup.sessionKey())
             browserTimeout.stop();
-        previousCode = code;
-        const auto error = browser.configure(code, zh);
+        const auto error = browser.configure(setup.sessionKey(), zh);
         if (!error.isEmpty()) {
             browserError = error;
             setup.stop();
@@ -1075,7 +1064,7 @@ private:
     QList<Transfer*> jobs;
     QTimer tick;
     int ticks = 0;
-    QString browserError, previousCode;
+    QString browserError;
     BrowserSetup setup;
     QTimer browserTimeout;
     bool setupOpen = false;

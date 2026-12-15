@@ -20,7 +20,7 @@ const prevFetch = globalThis.fetch, prevChrome = globalThis.chrome;
 let key = crypto.getRandomValues(new Uint8Array(32));
 const b64 = bytes => Buffer.from(bytes).toString("base64");
 let starts = 0, mode = "ok", accepted = true;
-const prefs = {}, calls = [];
+const prefs = {code: b64(key)}, calls = [];
 const item = {id: 7, startTime: "now", url: "https://example.org/test.zip", state: "in_progress",
   danger: "safe", paused: false, totalBytes: 128};
 const handlers = {};
@@ -79,7 +79,8 @@ try {
   await import("../src/download-plugin/package/browser/worker.js");
   await handlers.installed();
   assert.equal(starts, 1);
-  assert.deepEqual(await Promise.all([connection(), connection()]), [b64(key), b64(key)]);
+  const [first, second] = await Promise.all([connection(), connection()]);
+  assert.ok(first && first === second && !first.extractable);
   assert.equal(starts, 1);
   assert.deepEqual(prefs, {}); // no session key on disk
   key = crypto.getRandomValues(new Uint8Array(32));
@@ -143,14 +144,14 @@ try {
   assert.equal(prefs.disconnected, true);
   const before = starts;
   await handlers.startup();
-  assert.equal(await connection(), "");
+  assert.ok(!await connection());
   assert.equal(starts, before);
   prefs.disconnected = false;
   resetConnection();
   prefs.code = b64(key);
   mode = "missing";
-  assert.equal(await connection(), prefs.code);
-  assert.equal(starts, before);
+  assert.ok(!await connection());
+  assert.equal(starts, before + 1);
   delete prefs.code;
   mode = "ok";
   const reply = await new Promise(resolve =>
@@ -158,15 +159,18 @@ try {
   assert.deepEqual(reply, {ok: true});
   assert.equal(handlers.message({op: "connect"}, {url: "https://example.org"}, assert.fail), undefined);
   await handlers.startup();
-  assert.equal(starts, before + 1);
+  assert.equal(starts, before + 2);
   assert.equal(prefs.code, undefined);
 
   // A real popup initialization without a DOM library. Keep user-visible
   // controls in sync with the HTML and verify opt-out survives startup.
   const html = await read("browser/popup.html");
+  assert.doesNotMatch(html, /<form|type="password"/);
+  const plugin = JSON.parse(await read("plugin.json"));
+  assert.deepEqual(plugin.settings.filter(s => s.key.startsWith("browser")).map(s => s.key), ["browserIntegration"]);
   const elements = new Map();
   const control = name => {
-    assert.ok(name === "form" || name === "main" || html.includes('id="' + name.slice(1) + '"'), name);
+    assert.ok(name === "main" || html.includes('id="' + name.slice(1) + '"'), name);
     if (!elements.has(name)) elements.set(name, {
       dataset: {}, classList: {toggle() {}}, setAttribute() {}, replaceChildren() {}
     });
@@ -181,12 +185,12 @@ try {
       handlers.message(message, {url: chrome.runtime.getURL("popup.html")}, resolve));
     await import("../src/download-plugin/package/browser/popup.js");
     assert.equal(control("#status").textContent, "已连接 Win顺");
-    assert.equal(control("#pair").hidden, true);
+    assert.equal(control("#connection").hidden, true);
     assert.equal(control("#auto").checked, true);
     await control("#reset").onclick();
     assert.equal(control("#status").textContent, "已断开");
     await handlers.startup();
-    assert.equal(await connection(), "");
+    assert.ok(!await connection());
     await control("#test").onclick();
     assert.equal(control("#status").textContent, "已连接 Win顺");
   } finally {

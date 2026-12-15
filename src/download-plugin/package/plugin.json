@@ -3,7 +3,7 @@
   "manifest": 1,
   "id": "winshun.download",
   "name": {"zh": "下载管理", "en": "Downloads"},
-  "version": "1.8.0",
+  "version": "1.9.0",
   "description": {"zh": "分段下载、排队和断点续传。自动连接 Chrome 或 Edge 扩展，接管下载、发现网页视频。", "en": "Queue, accelerate and resume downloads. Automatically connect the Chrome or Edge extension for downloads and videos."},
   "author": "LingCore",
   "homepage": "https://github.com/LingCore/WinShun",
@@ -23,7 +23,6 @@
     {"key": "folder", "type": "folder", "title": {"zh": "默认保存位置", "en": "Default folder"}, "hint": {"zh": "留空使用系统下载文件夹", "en": "Leave blank for Downloads"}, "default": ""},
     {"key": "parallel", "type": "choice", "title": {"zh": "同时下载的任务数", "en": "Simultaneous downloads"}, "options": ["1", "2", "3", "4"], "default": "2"},
     {"key": "connections", "type": "choice", "title": {"zh": "每个文件的最大连接数", "en": "Maximum connections per file"}, "options": ["1", "2", "4", "8", "16", "32"], "default": "32"},
-    {"key": "browserIntegration", "type": "bool", "title": {"zh": "连接浏览器", "en": "Connect browsers"}, "hint": {"zh": "自动连接 Chrome 和 Edge 扩展，关闭后仅手动下载", "en": "Connect Chrome and Edge automatically. Turn off for manual downloads only."}, "default": true},
-    {"key": "browserKey", "type": "password", "title": {"zh": "旧版配对码（可选）", "en": "Legacy pairing code (optional)"}, "hint": {"zh": "新版留空即可自动连接。仅使用旧版扩展时填写。", "en": "Leave blank for automatic connection. Only enter a code for legacy extensions."}}
+    {"key": "browserIntegration", "type": "bool", "title": {"zh": "连接浏览器", "en": "Connect browsers"}, "hint": {"zh": "自动连接 Chrome 和 Edge 扩展，关闭后仅手动下载", "en": "Connect Chrome and Edge automatically. Turn off for manual downloads only."}, "default": true}
   ]
 }

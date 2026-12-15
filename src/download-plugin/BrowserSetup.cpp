@@ -114,7 +114,7 @@ QString BrowserSetup::start(const QString& dir, bool zh)
     BYTE bytes[32] {};
     if (BCryptGenRandom(nullptr, bytes, sizeof bytes, BCRYPT_USE_SYSTEM_PREFERRED_RNG) < 0)
         return fail();
-    session = QString::fromLatin1(QByteArray(reinterpret_cast<const char*>(bytes), sizeof bytes).toBase64());
+    session = QByteArray(reinterpret_cast<const char*>(bytes), sizeof bytes);
     if (!CryptProtectMemory(bytes, sizeof bytes, CRYPTPROTECTMEMORY_SAME_LOGON))
         return fail();
     auto* view = MapViewOfFile(mapping, FILE_MAP_WRITE, 0, 0, sizeof bytes);

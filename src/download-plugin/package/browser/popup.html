@@ -9,18 +9,13 @@
 </head>
 <body>
   <header><img src="icon48.png" width="32" height="32" alt="">
-    <h1>下载管理</h1><button id="status" aria-expanded="false" aria-controls="pair">检查连接</button>
+    <h1>下载管理</h1><button id="status" aria-expanded="false" aria-controls="connection">检查连接</button>
   </header>
-  <section id="pair" hidden>
+  <section id="connection" hidden>
     <strong id="connectionTitle">正在连接 Win顺</strong>
     <p id="connectionInfo"></p>
     <button id="test" class="main">重新连接</button>
     <button id="reset" class="link">断开此浏览器</button>
-    <details id="legacy"><summary>仅使用旧版插件时手动配对</summary>
-      <p>将配对码粘贴到 Win顺 的「下载管理 → 浏览器配对码」。新版无需填写。</p>
-      <button id="copy">复制配对码</button>
-      <form><input id="code" type="password" autocomplete="off" placeholder="粘贴另一浏览器的配对码" aria-label="配对码" required><button>连接</button></form>
-    </details>
   </section>
   <div class="toggles">
     <label><input type="checkbox" id="auto" role="switch">自动接管下载</label>

@@ -1,15 +1,13 @@
-import {generateCode, send} from "./bridge.js";
 import {pageVideos, detect, merge} from "./media.js";
 
 const $ = selector => document.querySelector(selector);
 const store = chrome.storage.local;
 const [tab] = await chrome.tabs.query({active: true, currentWindow: true});
 const key = "media:" + tab.id;
-const settings = await store.get({sniff: true, auto: true, code: "", disconnected: false});
+const settings = await store.get({sniff: true, auto: true, disconnected: false});
 const errors = {
   unavailable: "链接需要登录、已过期或无法独立下载，可试用浏览器保存。",
-  offline: "请打开 Win顺 并启用「下载管理」，再点重新连接。",
-  unpaired: "请先连接 Win顺，或用浏览器保存。"
+  offline: "请打开 Win顺 并启用「下载管理」，再点重新连接。"
 };
 let domRows = [], list = [], connected = false, refreshId = 0;
 
@@ -18,8 +16,8 @@ function note(text, error = false) {
   $("#note").classList.toggle("error", error);
 }
 
-function pairing(show) {
-  $("#pair").hidden = !show;
+function showConnection(show) {
+  $("#connection").hidden = !show;
   $("#status").setAttribute("aria-expanded", String(show));
 }
 
@@ -40,9 +38,8 @@ async function check() {
   $("#connectionInfo").textContent = online ? "重启后会自动连接。" :
     off ? "点击重新连接，恢复此浏览器的自动连接。" : errors.offline;
   $("#reset").hidden = off;
-  $("#legacy").hidden = online || off;
   $("#test").hidden = online;
-  pairing(!online);
+  showConnection(!online);
   note(online ? (settings.auto ? "下载将交给 Win顺，输入 dm 查看进度。" : "自动接管已关闭。") :
        "文件仍由浏览器下载。");
   render();
@@ -52,14 +49,12 @@ async function copy(text, success) {
   try {
     await navigator.clipboard.writeText(text);
     note(success);
-    return true;
   } catch {
     note("复制失败，请重新打开扩展后重试。", true);
-    return false;
   }
 }
 
-$("#status").onclick = () => pairing($("#pair").hidden);
+$("#status").onclick = () => showConnection($("#connection").hidden);
 $("#test").onclick = async () => {
   $("#test").disabled = true;
   try {
@@ -68,29 +63,9 @@ $("#test").onclick = async () => {
     await check();
   } finally { $("#test").disabled = false; }
 };
-$("#copy").onclick = async () => {
-  const code = settings.code || generateCode();
-  if (await copy(code, "配对码已复制，请粘贴到 Win顺。请勿分享配对码。")) {
-    settings.code = code;
-    await store.set({code});
-  }
-};
-$("form").onsubmit = async event => {
-  event.preventDefault();
-  const code = $("#code").value.trim();
-  try {
-    if (!/^[A-Za-z0-9+/]{43}=$/.test(code) || !(await send(code, "ping")).ok) throw new Error();
-    settings.code = code;
-    $("#code").value = "";
-    settings.disconnected = false;
-    await store.set({code, disconnected: false});
-    await check();
-  } catch { note("未能连接，请核对配对码和插件设置。", true); }
-};
 $("#reset").onclick = async () => {
-  settings.code = "";
   settings.disconnected = true;
-  await store.set({disconnected: true, code: ""});
+  await store.set({disconnected: true});
   await check();
 };
 
